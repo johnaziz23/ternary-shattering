@@ -1,0 +1,25 @@
+Lean (version 4.28.0, arm64-apple-darwin24.6.0, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)
+Checking Certificate
+'Shattering.certificate' depends on axioms: [propext, Quot.sound]
+Checking Graph
+Checking Layer
+Checking Stack
+Checking Collision
+Checking Record
+'Stack.compressed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Orbit
+Checking Deck
+Checking Count
+'Stack.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Finite
+'Stack.forbidden' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stack.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Extract
+'Stack.extraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Example
+Checking Rate
+Checking Main
+'Stack.shattering' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking Sharp
+'Stack.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Stack.sharpSearch' depends on axioms: [propext, Classical.choice, Quot.sound]
