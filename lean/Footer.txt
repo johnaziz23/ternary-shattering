@@ -1,0 +1,21 @@
+def low (r x : Nat) : Bool := x / 2^r % 2 == 0
+def radix : Nat → List Nat → List Nat
+  | 0, l => l
+  | r+1, l => radix r (l.filter (low r)) ++ radix r (l.filter fun x => !(low r x))
+
+theorem radix_perm (r : Nat) (l : List Nat) : (radix r l).Perm l := by
+  induction r generalizing l with
+  | zero => exact List.Perm.refl l
+  | succ r ih =>
+    rw [radix]
+    exact ((ih _).append (ih _)).trans (List.filter_append_perm (low r) l)
+
+theorem partition : rows.flatten.Perm (List.range 512) := by
+  have h : radix 9 rows.flatten = List.range 512 := by decide +kernel
+  exact (radix_perm 9 rows.flatten).symm.trans (h ▸ List.Perm.refl _ : (radix 9 rows.flatten).Perm (List.range 512))
+
+theorem certificate : rows.length = 77 ∧ rows.flatten.Perm (List.range 512) ∧
+    (rows.map pairs).flatten.length = 3990 ∧ Every Good rows :=
+  ⟨by decide +kernel, partition, by decide +kernel, allRows⟩
+#print axioms certificate
+end Shattering

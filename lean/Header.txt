@@ -1,0 +1,47 @@
+import Init
+set_option maxHeartbeats 0
+set_option maxRecDepth 8192
+namespace Shattering
+
+-- Witness digits are the first probe colours, packed base four, low digit first.
+-- r decreases from nine: read the most significant bit of each word first.
+def run (u v : Nat) : Nat → Nat → Nat → Nat → Bool
+  | 0, x, y, _ => x == 2 && y == 2
+  | r+1, x, y, w =>
+    let i := u / 2^r % 2
+    let j := v / 2^r % 2
+    let a := w % 4
+    let b := if i == j then a else 1+2*j
+    a != 0 && (i == j || a == 1+2*i) && x != a && y != b &&
+      run u v r (6-x-a) (6-y-b) (w/4)
+
+def pairs (g : List Nat) := g.flatMap fun u => g.map fun v => (u,v)
+def Good (g : List Nat) : Prop :=
+  ∀ p ∈ pairs g, ∃ w, run p.1 p.2 9 2 2 w = true
+
+def check : List (Nat × Nat) → List Nat → Bool
+  | [], [] => true
+  | p::ps, w::ws => run p.1 p.2 9 2 2 w && check ps ws
+  | _, _ => false
+
+theorem sound (ps : List (Nat × Nat)) (ws : List Nat) (h : check ps ws = true) :
+    ∀ p ∈ ps, ∃ w, run p.1 p.2 9 2 2 w = true := by
+  induction ps generalizing ws with
+  | nil => simp
+  | cons p ps ih =>
+    cases ws with
+    | nil => simp [check] at h
+    | cons w ws =>
+      simp only [check, Bool.and_eq_true] at h
+      intro q hq
+      rcases List.mem_cons.mp hq with rfl | hq
+      · exact ⟨w,h.1⟩
+      · exact ih ws h.2 q hq
+
+theorem certify (g ws : List Nat) (h : check (pairs g) ws = true) : Good g :=
+  sound _ ws h
+
+inductive Every (P : List Nat → Prop) : List (List Nat) → Prop where
+  | nil : Every P []
+  | cons {a l} : P a → Every P l → Every P (a :: l)
+

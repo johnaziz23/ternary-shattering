@@ -34,3 +34,20 @@ shasum -a 256 -c SHA256SUMS
 - The large-depth tests use local fragments, not complete graphs of exponential size. The finite checks alone do not prove the asymptotic theorem.
 
 Developed with assistance from OpenAI's ChatGPT. This preprint has not been peer reviewed. Corrections and counterexamples are welcome via GitHub issues.
+
+## What Lean 4 verifies
+
+[Shattering.certificate](lean/Certificate.lean) verifies **the finite nine-bit compression certificate**, not the whole graph theorem. Lean checks that the 77 classes together contain each integer from 0 through 511 once, and that every one of the 3,990 ordered pairs within a class has a legal nine-step witness from (2,2) back to (2,2). This is the finite computation used to improve the leading coefficient. The graph construction, collision argument, counting and asymptotic bounds remain pen-and-paper proofs.
+
+Run with Lean 4.28.0 from this directory:
+
+```sh
+lean lean/Certificate.lean
+```
+
+No Mathlib, Python, or external certificate files are needed for that command. The proof uses kernel reduction. [Axiom check](lean/final.log): propext and Quot.sound. To check that the embedded data reproduce the supplied partition and witness generator, run:
+
+```sh
+python3 lean/Generate.py
+git diff --exit-code -- lean/Certificate.lean
+```
