@@ -1,0 +1,250 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\join}[2]{[#1,#2]}
+\title{A sublogarithmic bound on ternary shattering in graphs of diameter two}
+\author{John Aziz}
+\date{Research draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose a constructive upper bound of $(c^{-2/3}+o(1))(\log_2 n)^{2/3}$, where $c=2/(3\sqrt{3\alpha/2})$ and $\alpha=1+(\log_2 77)/9$, on the number of vertices that can be freely assigned three colours in an $n$-vertex graph of diameter at most two. The argument stacks chains of common neighbours on the same data vertices. Two collisions with compatible earlier histories and differing later controls exclude all three colours at one shared vertex. A counting argument bounds the collisions without requiring one choice of controls to work for all graphs. Given an oversized set, a forbidden assignment can be extracted in polynomial time.
+\end{abstract}
+
+\section{Statement}
+Let $G$ be a finite simple graph of diameter at most two. A set $X$ is \emph{shattered} if every assignment of colours $1,2,3$ to $X$ extends to a proper three-colouring of $G$. This is full ternary shattering. Albert, Brause, Krone and Scheder~\cite[Lemma 2.1 and Section 5]{abks} gave the constructive bound $|X|\le\log_2(n+1)$ and asked how large such sets can be. We use their idea of forcing colours on common neighbours. All logarithms below are base two.
+
+\begin{theorem}\label{main}
+If $k$ vertices of an $n$-vertex graph of diameter at most two are shattered, then
+\[
+ \log n\ \ge\ \left(\frac{2}{3\sqrt{3\alpha/2}}-o(1)\right) k^{3/2}.
+\]
+Here $\alpha=1+(\log_2 77)/9$. Given $G$ and a specified set $X$ of size at least the explicit threshold in the extraction section, one can find in polynomial time a colouring of $X$ refutable by singleton propagation alone.
+\end{theorem}
+
+Singleton propagation starts with the prescribed colours and deletes any known colour from the lists of its neighbours. A one-element list fixes the colour and an empty list refutes the prescription. We assume that no prescription on $X$ is so refuted. We call its vertices terminals. We never assume that a vertex outside $X$ can be prescribed directly.
+
+\section{The elementary chain}
+For distinct nonadjacent vertices $u,v$, fix once and for all one common neighbour $\join uv$. If $u,v$ have different known colours, this forces the third colour on $\join uv$. To justify each use of brackets we give, where needed, one prescription forcing the arguments equal and another forcing them different. The former excludes adjacency and the latter excludes identity. Coincidences elsewhere in the wiring cause no difficulty: inconsistent forced values already give a refutation. All statements of simultaneous forcing use the same prescription within a test.
+
+A chain starts at a seed terminal and reads marked terminals in order, replacing its current vertex $u$ by $\join uv$ on reading $v$. Its inputs are distinct and exclude the seed. Each step exists: giving the seed colour 2 and all earlier inputs 1 alternates the current colour between 2 and 3. The next input is fresh as a prescribed variable, so equality and inequality with the current colour are both testable.
+
+For a mask $a\in\{0,1\}^m$ let $P_j(a),Q_j(a)$ be the parities through $j$ from the left and right, respectively, \emph{both including} $j$. A chain with mask $a$ reads the data at its 1-bits in increasing order. At pivot $j$, prescribe data colours
+\[
+  1,\ldots,1,\quad 3,\quad 2,\ldots,2
+\]
+with the 3 at $j$. For this prescription the following choice works:
+\[
+ \text{seed}=\begin{cases}3&P_j=0,\\2&P_j=1,\end{cases}
+ \qquad
+ \text{end}=\begin{cases}3&Q_j=0,\\1&Q_j=1.\end{cases}
+\]
+Indeed, before $j$ the chain is at 3 if skipping $j$, at 2 if reading it. It leaves at 3 or 1 respectively, and each later update swaps these colours. We call $(P_j,Q_j)$ the type at $j$.
+
+Two even masks differing last at $j$ have the same $P_j$ and opposite $Q_j$. Thus the same seed forces their ends to 1 and 3 in some order. In particular a bank of $\ell+2$ terminals (seed and $\ell+1$ inputs) supplies $2^\ell$ controls, one endpoint for every even mask. Any one control can be forced to a specified colour. Any two distinct controls can be forced to any specified \emph{different} colours by the pivot computation and a permutation of the palette. We make no joint assertion about three controls.
+
+\section{The stack}
+Take $m\ge2$ data terminals, $r\ge2$ levels and a starting terminal $Y_0$. Level $i$ has three private terminals (a seed and two final inputs), and its own control bank of width $\ell_i$, with $q_i=2^{\ell_i}$ controls. Assume $q_1\le\cdots\le q_r$. All these terminal sets are disjoint except that every level reads the same $m$ data. In total this uses
+\[
+ K=m+1+\sum_{i=1}^r(\ell_i+5)
+\]
+terminals. For an even data mask $a$, run its chain with the level seed and append the two final inputs, obtaining $R_i(a)$. Write $C_i(p)$ for control $p$ of the level. Form the probe and successive vertices
+\[
+ B_i(a,p)=\join{R_i(a)}{C_i(p)},\qquad
+ Y_i=\join{Y_{i-1}}{B_i(a_i,p_i)} .
+\]
+A history $U=(a_1,\ldots,a_r)$ chooses the masks. A schedule $p=(p_1,\ldots,p_r)$ chooses the controls. Write $Y_i(U,p)$ for the resulting vertex. Using the same prefixes means using the \emph{same vertex}, not different vertices with the same local constraints.
+
+Here are the programming facts used below.
+\begin{enumerate}
+\item From any known chain colour the two final inputs can force any target: pick an intermediate colour distinct from the start and target and at each update use the remaining colour. Thus at fixed data, when the chain can be forced, a probe can be sent to any colour by setting the raw and control colours to the other two. This also works simultaneously for two masks of the same type under the pivot test, at the same control.
+\item If two even masks differ last at the pivot, the two final inputs of colour 2 preserve their different endpoints 1 and 3. Control colour 2 then swaps them.
+\item At a fixed mask and two different controls one may force any ordered pair of different probe colours: set the raw colour to the remaining colour and the controls to the desired colours in reverse order.
+\end{enumerate}
+The raw--control brackets are justified by independent terminal sets. For the stack brackets, take all data 1 and seeds 2. Each probe can be forced separately, so a prescribed earlier path of successive different colours is obtained by setting each probe to the third colour at its step. The current probe can then be made equal to or different from the previous vertex. These checks justify the construction even though the abstract chain diagram need not embed injectively in $G$.
+
+\section{Two collisions}
+Fix a centre history $U$. A collision under schedule $p$ is another history $V$ with $Y_r(U,p)=Y_r(V,p)$. Let $s$ be their last differing level and $j$ the last differing data position at that level. Its record consists of $s,j$ and the types of the $s-1$ earlier masks of $V$ at $j$. There are at most $m4^{s-1}$ records for a given $s$.
+
+\begin{lemma}\label{collision}
+No collision has $s=r$. Two collisions of the same centre with the same record cannot have schedules agreeing through $s$ and differing at \emph{every} later level.
+\end{lemma}
+\begin{proof}
+Denote the two opponents by $V,T$ and schedules by $p,q$. For the last-level assertion use just one opponent. Apply the pivot prescription at $j$. At every earlier level the opponents have the same type and same control. By fact 1 their probes can be programmed in parallel to the same desired colour. Choose a path ending at colour 2 at level $s-1$ for both. This is possible by working backwards with arbitrary consecutive different colours and prescribing $Y_0$ accordingly. For $s=1$ simply prescribe $Y_0=2$. Nothing is required of the centre's earlier path.
+
+At $s$ both opponents agree with the centre after $j$ and have the opposite bit at $j$. Thus they have the same type as each other, and fact 2 forces the centre probe to some $c$ and both opponent probes to $d$, with $\{c,d\}=\{1,3\}$. The opponents' vertices at this level are forced to $c$ since the preceding colour was 2. The centre vertex $Z$ cannot take $c$ as it touches its own probe. This already refutes a last-level collision.
+
+Otherwise, $Z$ is shared between the two schedules. At every later level all four paths use the same mask, since the last differences were at $s$. The controls are different between the two schedules. By fact 3 force every remaining probe under $p$ to 2 and every remaining probe under $q$ to $d$. These prescriptions coexist because the banks and final inputs are private to each level; within each level only two distinct controls need programming.
+
+For a suffix of constant probe colour $b\ne c$, the opponent starts at $c$ and alternates deterministically between the two colours other than $b$. Its final vertex is the centre's final vertex by collision. Going backwards on the centre path, each intermediate centre vertex strictly after $s$ touches a probe of colour $b$. The shared endpoint therefore forces the same alternating colours backwards through level $s+1$. In particular $Z$ cannot use the colour other than $b,c$ found at $s+1$. With $b=2$ and $b=d$ this excludes both remaining colours of $Z$. Every forced step, including the backwards steps, is singleton propagation.
+\end{proof}
+
+\section{Counting and extraction}\label{cost}
+For fixed $U,s$, record and schedule prefix through $s$, partition the remaining schedules into classes of size $q_{s+1}$. Number controls from zero. In all components $i>s$ simultaneously XOR the low $\ell_{s+1}$ bits of the control index by the same string of that length. The orbits have the required size since these translations act freely. Within one class distinct schedules differ at every later level. Lemma~\ref{collision} allows at most one of them to give a collision with that record, regardless of the opponent.
+
+Two even masks cannot differ only at the first position, so one can replace $m$ by $m-1$ in the record count. Also the first bank can consist of its seed alone when $\ell_1=0$. We keep the uniform conventions for consistency with the implementation.
+
+Consequently for a uniformly random schedule the probability a given centre has any collision is at most
+\[
+ \epsilon=\sum_{s=1}^{r-1}\frac{m4^{s-1}}{q_{s+1}} .
+\]
+For each schedule at most $n$ centres are collision-free. Averaging their number, with no independence assumptions, proves the explicit bound
+\[
+ \boxed{n\ge (1-\epsilon)2^{r(m-1)}.}
+\]
+
+Take $m=2r^2+1$, $\ell_1=0$, and $\ell_{s+1}=2(s-1)+\lceil\log(2m(r-1))\rceil$. Then $\epsilon\le1/2$, $K=3r^2+O(r\log r)$ and $\log n\ge2r^3-1$. Given $k$, use the largest $r$ with $K\le k$ and ignore spare terminals. This gives the elementary coefficient $2/(3\sqrt{3})$ without any table.
+
+\section{Compressing the record}
+With $t=s-1$ earlier levels, we replace the $4^t$ earlier type strings by at most
+\[
+ R(t)=2^{t+(t\bmod9)}77^{\lfloor t/9\rfloor}.
+\]
+The argument also gives an exponential lower bound on one particular kind of compression, not a lower bound on all possible proofs.
+
+\subsection{Coordinating two different earlier histories}
+Retain every prefix bit $P_j$ of the earlier masks. Call the string of their suffix bits $Q_j$ the word. Keep the first $t\bmod9$ letters literally. The two opponents can be forced together through this initial segment to colour 2, starting at an appropriate common colour as in the collision lemma.
+
+For each subsequent nine-letter block, use the partition in Appendix A (pack9.txt). Each line is a class, integers written as nine bits most significant first, including leading zeroes. We require only pairwise programmability within a class, not simultaneous programmability for all its members.
+
+For two words $u,v$ in a class, start at $(2,2)$. If $u_i=v_i$, choose any common probe colour $(a,a)$ using the first programming fact. Otherwise choose
+\[
+ (a,b)=(1+2u_i,1+2v_i).
+\]
+Indeed the raw colours before the tails are 3 for bit 0 and 1 for bit 1. Two inputs of colour 2 preserve this pair and a common control of colour 2 swaps it. The seeds agree because we kept $P_j$. From $(x,y)$ update to $(6-x-a,6-y-b)$ only if $x\ne a$ and $y\ne b$. Keep all reachable pairs. The final set must contain $(2,2)$. The supplied checker verifies all 3,990 ordered within-class pairs and the partition. The finite table, not the optimisation used to discover it, is needed for this bound.
+
+The two histories therefore reach $(2,2)$ after all earlier levels. In the proof of Lemma~\ref{collision}, replace only the joint path to level $s-1$ by this calculation. Thus each block restores a common colour 2. Separate terminals for each level allow all the chosen paths at once. The remainder of the collision lemma is unchanged. As a simple hand-checkable alternative, two-bit words can be grouped as $\{00,11\},\{01\},\{10\}$: on the mixed pair the paths split for one step then meet at 2 again. This already gives fewer than four choices per level on average.
+
+\subsection{Effect on the bound}
+Write $\alpha=1+(\log_2 77)/9$. Set $m=1+\lceil\log_2 R(r^2)\rceil$, $\ell_1=0$, and
+\[
+ \ell_{s+1}=\left\lceil\log_2\left(2m(r-1)\max_{0\le i<s} R(i)\right)\right\rceil .
+\]
+The running maximum keeps the bank widths nondecreasing at block boundaries. The loss sum with $R(s-1)$ replacing $4^{s-1}$ is at most $1/2$. Since $\log_2 R(t)=\alpha t+O(1)$, the construction uses $K=(3\alpha/2)r^2+O(r\log r)$ terminals and requires $\log_2 n\ge\alpha r^3-O(r)$. Hence
+\[
+ \log_2 n\ge\left(\frac{2}{3\sqrt{3\alpha/2}}-o(1)\right)k^{3/2}.
+\]
+For arbitrary $k$, take the largest $r$ with $K(r)\le k$ and ignore spare terminals; $K(r+1)/K(r)\to1$. The constant rises from about 0.38490 to 0.41794. At the least $r$ violating the size bound, histories still number $n^{1+o(1)}$ and schedules $n^{o(1)}$. Each compatibility path is found by a constant-size dynamic programme per block. Thus the $n^{2+o(1)}$ extraction estimate applies for a supplied terminal set.
+
+\subsection{A limit of the record rule}
+Fix the pivot prescription $1,\dots,1,3,2,\dots,2$ with at least two positions on each side. Consider records required to allow \emph{any two} earlier strings in a class to be jointly programmed, using the common seeds, tails and controls of the draft, by forward unequal-input updates from a shared start. We require this for the formal chains, not just for histories that happen to collide on a particular graph.
+
+All four types are realised with nonempty runs on both sides: select one or two inputs on the left with parity $Q$, one or two on the right with parity $P$, and the pivot iff $P\ne Q$. The seed is forced by the requirement to execute every step with unequal inputs. Before a skipped pivot the state must be 3 (it differs from 1 and must next read 2); before a taken pivot it must be 2 (it differs from 1 and 3). Hence unequal $P$ cannot share a record on these masks.
+
+For each fixed $P$ string, form $Q$ words by independently choosing 01 or 10 at successive two-level blocks, fixing any last spare bit. Two different such words first differ at a block where their probe pairs are $(1,3)$ then $(3,1)$, or conversely. The common incoming colour must be 2 for the first update to succeed on both paths. The resulting pair equals the next probe pair, so the next step fails. No other probe pair is possible on a differing bit: every shared update on different colours must use the third colour, and the two tails and control make three swaps. Thus the record count is at least
+\[
+ 2^{t+\lfloor t/2\rfloor}.
+\]
+Under our direct union budget with separate banks this entails quadratic total bank width in $r$. With $K$ terminals one has $r=O(\sqrt K)$ and $m\le K$, so the history exponent $r(m-1)$ is at most $O(K^{3/2})$. This obstruction does not cover a different pivot prescription, backward inference, graph-dependent records, or a different count of simultaneous collisions.
+
+\section{Extraction with the compressed parameters}
+For extraction take the least $r\ge2$ with $2^{r(m-1)-1}>n$, using the compressed parameters at each $r$. The explicit threshold is $K(r)$ as defined by the stack. If $|X|\ge K(r)$, construct on that many terminals. Consecutive exponents differ by $O(r^2)$, so $r(m-1)=\log n+O(r^2)$ and $r=O((\log n)^{1/3})$. The number of histories is $n^{1+o(1)}$ and the number of schedules is $2^{O(r^2)}=n^{o(1)}$. Before scanning for a common neighbour of $u,v$, first check identity and adjacency. For identity return the prescription forcing different colours; for adjacency return the one forcing equal colours, even if the vertices have a common neighbour. Only otherwise scan at most $n$ vertices and take the first common neighbour in a fixed order. For each schedule group histories by endpoint. For every centre with a collision take any one opponent. Store its compressed record under the centre, schedule prefix and suffix class. Canonically represent the suffix by XORing every index after $s$ with $p_{s+1}$ (zero-extended to its width), then dropping the resulting zero at $s+1$. Two suffixes have the same representation exactly when they are in the same orbit. A last-level collision or repeated key supplies the explicit prescription in the proof. Without either event the count would contradict $n<2^{r(m-1)-1}$. Construction failures also yield prescriptions as described above. Fill extra terminals arbitrarily.
+
+All keys, masks and paths have polylogarithmic descriptions. Deterministic sorting and adjacency scans give total time $n^{2+o(1)}$ and space $n^{2+o(1)}$ including the graph and replay. The count is for a supplied terminal set, not every subset of the graph.
+
+\section{Algorithmic consequence and limit}
+Using Whittington's domain-reduction theorem~\cite[Theorem 3]{whit}, the constructive bound would give deterministic time
+\[
+ 2^{O((\log n)^{8/3})}
+\]
+for decision and search in list three-colouring of diameter-two graphs. Indeed, use the threshold $K=O((\log n)^{2/3})$ above as the subset size, treating finitely many small orders separately. For every such subset the algorithm returns a forbidden assignment over the full three colours, hence also a forbidden pattern for the solution set respecting the lists. The cited theorem with alphabet size three gives a cover by two-choice boxes in time $2^{O(K\log^2 n)}$. Intersect each box with the lists; empty domains fail, and each remaining edge forbids pairs of Boolean choices, so 2-SAT suffices. This consequence uses the cited theorem, not an implementation in the accompanying code.
+
+The estimate does not give a polynomial algorithm for the full problem or determine the largest possible shattered set. Even at fixed record, the schedule argument alone can be tight: fixing the first suffix coordinate leaves a fraction $1/q_{s+1}$ of suffixes, no two differing everywhere. The exponential cost in earlier types, rather than the number of histories alone, governs the current choice of widths.
+
+\paragraph{AI assistance.} Developed with OpenAI's ChatGPT, including the argument, computational tests and drafting. The improved coefficient uses the finite partition in Appendix A, not random experiments.
+\begin{thebibliography}{9}
+\bibitem{abks} J. Albert, C. Brause, M. Krone and D. Scheder. \emph{3-Colorability of Graphs of Diameter 2 in Quasi-Polynomial Time via PAC List Learning}. \href{https://arxiv.org/abs/2612.30951}{arXiv:2612.30951}.
+\bibitem{whit} P. Whittington. \emph{Quasipolynomial 3-Coloring of Diameter-2 Graphs via Domain Reduction from Nogoods}. \href{https://arxiv.org/abs/2612.35129}{arXiv:2612.35129}.
+\end{thebibliography}
+\clearpage
+\appendix
+\section{The 77 classes}
+Each row gives one class in decimal. Read each integer as nine bits, including leading zeroes. The accompanying independent checker tests partition and compatibility without importing the extractor. No optimality of this partition is assumed.
+\small
+\noindent\begin{tabular}{r|l}
+1 & 7 19 22 55 115 118 307 310\\
+2 & 137 140 152 200 233 236 392 425 428\\
+3 & 202 226 235 238 394 418 427 430 490\\
+4 & 129 132 144 192 201 204 225 228 240 384 393 396\\
+5 & 31 67 70 79 103 259 262 271 295\\
+6 & 146 194 203 206 218 242 434\\
+7 & 0 9 12 24 408 456 504\\
+8 & 105 108 120 489 492\\
+9 & 13 25 28 49 52 61 301 313 316\\
+10 & 37 97 100 109 289 292\\
+11 & 193 196 208 448 457 460 481 484 496\\
+12 & 16 64 76 88 400 412 415 463 472\\
+13 & 199 391 451 487 499 511\\
+14 & 214 406 454 466 475 478 502\\
+15 & 161 164 173 185 188\\
+16 & 91 94 127 283 286 319 355 358 367 379 382\\
+17 & 81 84 273 276 336 345 348 369 372\\
+18 & 248 251 395 440 443 488 491\\
+19 & 66 258 291 294 306 315 318 354\\
+20 & 17 20 80 89 92 401 404 464 473 476\\
+21 & 23 68 71 116 119 260 263 308 311\\
+22 & 151 211 223 247 403 439\\
+23 & 40 43 424\\
+24 & 136 160 169 172 184 232\\
+25 & 267 270 282 330 363 366 378\\
+26 & 87 279 327 339 342 351 375\\
+27 & 26 50 98 107 110 122 482 494 506\\
+28 & 29 65 77 413 449 452 461\\
+29 & 141 165 177 180 189 237 429\\
+30 & 42 426\\
+31 & 138 162 171 174 186 234\\
+32 & 133 145 148 157 181 229 421\\
+33 & 15 27 30 51 54 63 303\\
+34 & 74 266 290 299 302 314 362\\
+35 & 35 38 47 59 62 419 422 431 446\\
+36 & 131 134 143 155 158 191 254\\
+37 & 147 150 210 219 222 243 246 402 411 414 435 438\\
+38 & 149 197 209 212 221 245 437\\
+39 & 389\\
+\end{tabular}
+\clearpage
+\noindent\begin{tabular}{r|l}
+40 & 153 156 216 249 252 441 444\\
+41 & 2 11 14 386 398 410 458\\
+42 & 340 343\\
+43 & 85 277 325 337 349 373\\
+44 & 95 287 323 326 335 359 383\\
+45 & 281 329 353 356 365 377\\
+46 & 83 86 275 278 338 347 350 371 374\\
+47 & 128 167 176 179 224 227 416\\
+48 & 142 163 166 175 190\\
+49 & 8 32 41 44 56 104 296\\
+50 & 82 274 322 331 334 346 370\\
+51 & 265 268 280 328 361 364 376\\
+52 & 1 4 73 121 385 388 397 409\\
+53 & 3 6 99 102 114 123 126 387 390 483 486 498 507 510\\
+54 & 135 159 195 198 207 231 255 399\\
+55 & 205 217 220 241 244 253 433 436 445 493 505 508\\
+56 & 113 125 257 269 284 305 317 380\\
+57 & 468 471\\
+58 & 72 264 288 297 300 312 360\\
+59 & 33 36 45 57 60 417 420\\
+60 & 21 93 117 285 309\\
+61 & 168\\
+62 & 69 261 321 324 333 357 381\\
+63 & 112 124 256 304 352\\
+64 & 215 407 455 467 470 479 503\\
+65 & 213 405 453 465 477 501\\
+66 & 10 34 46 58 106 298\\
+67 & 5 53 101 485 497 500 509\\
+68 & 182 230 239\\
+69 & 293\\
+70 & 272 320 332 344 368\\
+71 & 39 48 96 111 423 432 447 480 495\\
+72 & 469\\
+73 & 18 75 78 90 450 459 462 474\\
+74 & 130 139 154 178 187 250 442\\
+75 & 183\\
+76 & 170\\
+77 & 341\\
+\end{tabular}
+\end{document}

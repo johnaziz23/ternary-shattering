@@ -1,0 +1,21 @@
+partition, pivot uniqueness, and two-level obstruction checked
+verified ordered pairs 3990
+small collisions 448
+hub controls 90
+paired control: shared refuted; split not refuted by propagation
+earlier levels 9 mixed tests 20, max vertices 279
+earlier levels 10 mixed tests 20, max vertices 302
+earlier levels 18 mixed tests 20, max vertices 496
+earlier levels 32 mixed tests 20, max vertices 834
+earlier levels 64 mixed tests 20, max vertices 1606
+earlier levels 128 mixed tests 20, max vertices 3174
+earlier levels 256 mixed tests 20, max vertices 6240
+earlier levels 512 mixed tests 20, max vertices 12376
+r k exponent 8 270 871
+r k exponent 16 921 6975
+r k exponent 32 3257 55679
+r k exponent 64 11946 444735
+r k exponent 128 45126 3557631
+r k exponent 256 174412 28460031
+r k exponent 512 683893 227675135
+additional same-type collisions 100
