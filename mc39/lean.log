@@ -1,0 +1,14 @@
+Lean (version 4.28.0, arm64-apple-darwin24.6.0, commit 7e01a1bf5c70fc6167d49c345d3bf80596e9a79b, Release)
+Checking Deck
+Checking Base
+Checking Gates
+Checking Tree
+Checking Layer
+Checking Recursive
+Checking Theorem
+'MC.recursiveBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MC.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MC.converse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MC.sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+replaying Theorem with --fresh
+Fresh kernel replay passed.

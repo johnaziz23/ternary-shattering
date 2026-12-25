@@ -1,0 +1,11 @@
+20 mux witnesses, 6 routes, guard and calibration passed
+small local collisions excluded 2624 fixed tag leaks 2624
+levels 1 blocks 4 pins 64 log2 lower 39
+levels 2 blocks 7 pins 103 log2 lower 279
+levels 4 blocks 13 pins 171 log2 lower 2079
+levels 8 blocks 25 pins 297 log2 lower 15999
+levels 16 blocks 49 pins 539 log2 lower 125439
+levels 32 blocks 97 pins 1013 log2 lower 993279
+levels 64 blocks 193 pins 1951 log2 lower 7905279
+levels 128 blocks 385 pins 3817 log2 lower 63078399
+levels 256 blocks 769 pins 7539 log2 lower 503971839

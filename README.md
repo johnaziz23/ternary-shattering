@@ -1,4 +1,14 @@
-# A sublogarithmic bound on ternary shattering in graphs of diameter two
+# Ternary shattering in graphs of diameter two
+
+**The maximum size of a shattered set is Θ(log log n).** The [recursive proof](mc39/README.md) gives the upper bound and formalises the matching construction of [Albert, Brause, Krone and Scheder](https://arxiv.org/pdf/2612.30951#page=13). Both bounds are verified in Lean 4.28.0.
+
+[Lean theorem](mc39/lean/Theorem.lean) · [Verification guide](mc39/VERIFIED.md) · [Kernel replay and axioms](mc39/lean.log)
+
+To replay the new proof from the repository root, run `sh mc39/check-lean.sh`. The PDF and scripts below describe the earlier, weaker bound.
+
+## Earlier preprint
+
+### A sublogarithmic bound on ternary shattering in graphs of diameter two
 
 **John Aziz · Research preprint** · [Read the paper (PDF)](paper.pdf) · [LaTeX source](paper.tex)
 

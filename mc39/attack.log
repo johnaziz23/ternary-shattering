@@ -1,0 +1,6 @@
+eight children, ternary words x addresses: 52488
+lone tag 2 falsely accepts 2
+lone tag 3 falsely accepts 3
+wrong direction 0 breaks identity on (2, 1)
+wrong direction 1 breaks identity on (1, 2)
+false all-1 possibilities from splitting correlated histories: 216 of 324
